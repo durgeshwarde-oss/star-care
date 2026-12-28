@@ -450,6 +450,42 @@
       }
     }
 
+    /* Star's photo takes the place of the drawing once the family adds one */
+    .mascot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .star-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--espresso);
+      background: var(--card-yellow);
+    }
+
+    .mascot-box-photo {
+      width: 104px;
+      height: 104px;
+    }
+
+    @media (min-width: 640px) {
+      .mascot-box-photo {
+        width: 140px;
+        height: 140px;
+      }
+    }
+
+    [data-photo]:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
     /* Progress Bar Card */
     .progress-card {
       border-radius: 16px;
@@ -1149,31 +1185,36 @@
             <span id="dietAge"></span><span id="chartSubtitle">Winter Schedule</span>
           </div>
         </div>
-        <div class="mascot-box">
-          <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Cute creamy beige kitten Star">
-            <path d="M148 36 L152 46 L162 50 L152 54 L148 64 L144 54 L134 50 L144 46 Z" fill="#FFE69C" stroke="#4A3222" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#4A3222" stroke-width="14" stroke-linecap="round"/>
-            <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#F4DFC4" stroke-width="8" stroke-linecap="round"/>
-            <ellipse cx="90" cy="126" rx="42" ry="34" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
-            <ellipse cx="90" cy="128" rx="22" ry="20" fill="#FFF8EE"/>
-            <ellipse cx="70" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
-            <ellipse cx="110" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
-            <path d="M52 68 L44 30 L78 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M55 60 L50 40 L69 52 Z" fill="#F7C1B2"/>
-            <path d="M128 68 L136 30 L102 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M125 60 L130 40 L111 52 Z" fill="#F7C1B2"/>
-            <ellipse cx="90" cy="78" rx="46" ry="36" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
-            <path d="M90 44 L90 56 M76 47 L79 56 M104 47 L101 56" stroke="#B88B61" stroke-width="4.5" stroke-linecap="round"/>
-            <ellipse cx="62" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
-            <ellipse cx="118" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
-            <circle cx="71" cy="78" r="6" fill="#4A3222"/>
-            <circle cx="69" cy="76" r="2.2" fill="#FFFFFF"/>
-            <circle cx="109" cy="78" r="6" fill="#4A3222"/>
-            <circle cx="107" cy="76" r="2.2" fill="#FFFFFF"/>
-            <polygon points="86,85 94,85 90,90" fill="#E89A8A"/>
-            <path d="M82 92 Q86 98 90 91 Q94 98 98 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M48 82 L32 79 M48 88 L31 90 M132 82 L148 79 M132 88 L149 90" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+        <div class="mascot-col">
+          <div class="mascot-box">
+            <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Cute creamy beige kitten Star">
+              <path d="M148 36 L152 46 L162 50 L152 54 L148 64 L144 54 L134 50 L144 46 Z" fill="#FFE69C" stroke="#4A3222" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#4A3222" stroke-width="14" stroke-linecap="round"/>
+              <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#F4DFC4" stroke-width="8" stroke-linecap="round"/>
+              <ellipse cx="90" cy="126" rx="42" ry="34" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+              <ellipse cx="90" cy="128" rx="22" ry="20" fill="#FFF8EE"/>
+              <ellipse cx="70" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
+              <ellipse cx="110" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
+              <path d="M52 68 L44 30 L78 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M55 60 L50 40 L69 52 Z" fill="#F7C1B2"/>
+              <path d="M128 68 L136 30 L102 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M125 60 L130 40 L111 52 Z" fill="#F7C1B2"/>
+              <ellipse cx="90" cy="78" rx="46" ry="36" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+              <path d="M90 44 L90 56 M76 47 L79 56 M104 47 L101 56" stroke="#B88B61" stroke-width="4.5" stroke-linecap="round"/>
+              <ellipse cx="62" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
+              <ellipse cx="118" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
+              <circle cx="71" cy="78" r="6" fill="#4A3222"/>
+              <circle cx="69" cy="76" r="2.2" fill="#FFFFFF"/>
+              <circle cx="109" cy="78" r="6" fill="#4A3222"/>
+              <circle cx="107" cy="76" r="2.2" fill="#FFFFFF"/>
+              <polygon points="86,85 94,85 90,90" fill="#E89A8A"/>
+              <path d="M82 92 Q86 98 90 91 Q94 98 98 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M48 82 L32 79 M48 88 L31 90 M132 82 L148 79 M132 88 L149 90" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <img class="star-photo hidden" alt="Star" />
+          </div>
+          <button type="button" class="btn btn-cream btn-sm no-print" data-photo="choose">📷 Add photo</button>
+          <button type="button" class="btn btn-soft btn-sm no-print hidden" data-photo="remove">Remove</button>
         </div>
       </header>
 
@@ -1246,19 +1287,24 @@
             <span id="vaxAge"></span><span id="vaxSubtitle">Core &amp; Booster Schedule</span>
           </div>
         </div>
-        <div class="mascot-box">
-          <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Healthy kitten Star with shield">
-            <path d="M138 28 L162 36 L160 60 C158 74 149 84 138 88 C127 84 118 74 116 60 L114 36 Z" fill="#8CC5E3" stroke="#4A3222" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M138 46 L138 66 M128 56 L148 56" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="82" cy="126" rx="40" ry="33" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
-            <ellipse cx="82" cy="128" rx="20" ry="18" fill="#FFF8EE"/>
-            <path d="M46 68 L38 30 L70 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M118 68 L126 30 L94 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
-            <ellipse cx="82" cy="78" rx="44" ry="35" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
-            <path d="M59 78 Q65 71 71 78 M93 78 Q99 71 105 78" fill="none" stroke="#4A3222" stroke-width="4" stroke-linecap="round"/>
-            <polygon points="78,85 86,85 82,90" fill="#E89A8A"/>
-            <path d="M74 92 Q78 98 82 91 Q86 98 90 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
-          </svg>
+        <div class="mascot-col">
+          <div class="mascot-box">
+            <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Healthy kitten Star with shield">
+              <path d="M138 28 L162 36 L160 60 C158 74 149 84 138 88 C127 84 118 74 116 60 L114 36 Z" fill="#8CC5E3" stroke="#4A3222" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M138 46 L138 66 M128 56 L148 56" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="82" cy="126" rx="40" ry="33" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+              <ellipse cx="82" cy="128" rx="20" ry="18" fill="#FFF8EE"/>
+              <path d="M46 68 L38 30 L70 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M118 68 L126 30 L94 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+              <ellipse cx="82" cy="78" rx="44" ry="35" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+              <path d="M59 78 Q65 71 71 78 M93 78 Q99 71 105 78" fill="none" stroke="#4A3222" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="78,85 86,85 82,90" fill="#E89A8A"/>
+              <path d="M74 92 Q78 98 82 91 Q86 98 90 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <img class="star-photo hidden" alt="Star" />
+          </div>
+          <button type="button" class="btn btn-cream btn-sm no-print" data-photo="choose">📷 Add photo</button>
+          <button type="button" class="btn btn-soft btn-sm no-print hidden" data-photo="remove">Remove</button>
         </div>
       </header>
 
@@ -1296,6 +1342,8 @@
       <span id="lastRefreshedText" class="last-refreshed"></span>
     </footer>
   </main>
+
+  <input id="photoInput" type="file" accept="image/*" class="hidden" aria-label="Choose a photo of Star" />
 
   <!-- Add to Home Screen Modal -->
   <div id="installModal" class="modal-backdrop no-print hidden" role="dialog" aria-modal="true">
@@ -1347,6 +1395,7 @@
       const DEFAULT_DATA = {
         activeTab: 'diet',
         dob: '', // Star's date of birth, as YYYY-MM-DD
+        photo: '', // Star's photo, shrunk on the phone, as a JPEG data address
         planChoice: 'auto', // 'auto' follows the date, or the name of a season
         seasons: {
           winter: {
@@ -1526,7 +1575,7 @@
       // ---------- Shared storage ----------
       // Every meal and every vaccine is its own shared record, so two people ticking
       // different things never overwrite each other.
-      const COLLECTIONS = ['meals', 'vaccines', 'settings'];
+      const COLLECTIONS = ['meals', 'vaccines', 'settings', 'photos'];
       const TAB_KEY = 'star_kitten_active_tab';
       const CODE_KEY = 'star_kitten_family_code';
       const isShared = DATABASE_URL !== '';
@@ -1557,6 +1606,7 @@
         SEASONS.forEach(({ id }) => docs.set(`settings/diet-${id}`, { ...src.seasons[id] }));
         docs.set('settings/plan', { choice: src.planChoice });
         docs.set('settings/profile', { dob: src.dob });
+        if (src.photo) docs.set('photos/star', { image: src.photo });
         docs.set('settings/vax', { title: src.vax.title, subtitle: src.vax.subtitle, watch: src.vax.watch });
         return docs;
       }
@@ -1586,6 +1636,7 @@
           Object.keys(next.seasons[id]).forEach(key => { next.seasons[id][key] = text[key] || next.seasons[id][key]; });
         });
         next.dob = (docs.get('settings/profile') || {}).dob || '';
+        next.photo = (docs.get('photos/star') || {}).image || '';
         next.planChoice = (docs.get('settings/plan') || {}).choice || 'auto';
         ['title', 'subtitle', 'watch'].forEach(key => { next.vax[key] = vax[key] || next.vax[key]; });
         return next;
@@ -1872,7 +1923,8 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      function openConfirm(title, message, onOk) {
+      function openConfirm(title, message, onOk, okLabel = 'Yes, Reset') {
+        document.getElementById('confirmOk').textContent = okLabel;
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
         confirmCallback = onOk;
@@ -1990,6 +2042,28 @@
         dobInput.max = toDateText(new Date());
         dobInput.disabled = !canWrite;
         if (document.activeElement !== dobInput) dobInput.value = state.dob;
+
+        // Photo
+        const hasPhoto = /^data:image\/jpeg;base64,/.test(state.photo || '');
+        document.querySelectorAll('.mascot-box').forEach(box => {
+          const img = box.querySelector('.star-photo');
+          box.classList.toggle('mascot-box-photo', hasPhoto);
+          box.querySelector('svg').classList.toggle('hidden', hasPhoto);
+          img.classList.toggle('hidden', !hasPhoto);
+          if (!hasPhoto) img.removeAttribute('src');
+          else if (img.getAttribute('src') !== state.photo) img.src = state.photo;
+        });
+        document.querySelectorAll('[data-photo="choose"]').forEach(btn => {
+          btn.textContent = hasPhoto ? '📷 Change' : '📷 Add photo';
+          btn.setAttribute('aria-label', hasPhoto ? "Change Star's photo" : "Add Star's photo");
+          btn.classList.toggle('hidden', hasPhoto && !isEditMode);
+          btn.disabled = !canWrite;
+        });
+        document.querySelectorAll('[data-photo="remove"]').forEach(btn => {
+          btn.setAttribute('aria-label', "Remove Star's photo");
+          btn.classList.toggle('hidden', !hasPhoto || !isEditMode);
+          btn.disabled = !canWrite;
+        });
 
         // Meals
         const mealsEl = document.getElementById('mealsContainer');
@@ -2218,6 +2292,60 @@
         if (!dobField.value && !dobField.validity.badInput) saveBirthday('');
         else if (dobField.value > toDateText(new Date())) showToast("A birthday can't be in the future");
         dobField.value = state.dob;
+      });
+
+      // Star's photo is cropped to a square and shrunk here, so it stays small enough
+      // to live in the shared chart. The original never leaves the phone.
+      const PHOTO_SIZE = 480;
+      const photoInput = document.getElementById('photoInput');
+
+      async function shrinkPhoto(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const side = Math.min(img.naturalWidth, img.naturalHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = PHOTO_SIZE;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFF8EE'; // behind see-through pictures
+          ctx.fillRect(0, 0, PHOTO_SIZE, PHOTO_SIZE);
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+          return canvas.toDataURL('image/jpeg', 0.82);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      poster.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-photo]');
+        if (!btn) return;
+        if (btn.dataset.photo === 'choose') photoInput.click();
+        else openConfirm("Remove Star's photo?", 'The drawing comes back for everyone in the family.', () => {
+          state.photo = '';
+          persistState(true);
+          render();
+        }, 'Yes, Remove');
+      });
+
+      photoInput.addEventListener('change', async () => {
+        const file = photoInput.files[0];
+        photoInput.value = ''; // so the same picture can be chosen again
+        if (!file) return;
+        let photo;
+        try {
+          photo = await shrinkPhoto(file);
+        } catch (err) {
+          console.warn('Photo could not be read:', err);
+          showToast('That picture could not be opened. Try another one.');
+          return;
+        }
+        if (!canWrite) { showToast('Not saved. Please try again.'); return; }
+        state.photo = photo;
+        persistState(true);
+        render();
       });
 
       poster.addEventListener('change', (e) => {
