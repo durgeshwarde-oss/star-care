@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star's Diet &amp; Vaccination Chart</title>
+
+  <!-- PWA & Add to Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Star Care" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF8EE" />
+
+  <!-- Inline SVG App Icon & Favicon -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FFE69C'/%3E%3Cpath d='M52 68 L44 30 L78 52 Z' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M128 68 L136 30 L102 52 Z' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6' stroke-linejoin='round'/%3E%3Cellipse cx='90' cy='96' rx='50' ry='42' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6'/%3E%3Ccircle cx='70' cy='92' r='7' fill='%234A3222'/%3E%3Ccircle cx='110' cy='92' r='7' fill='%234A3222'/%3E%3Cpolygon points='85,102 95,102 90,108' fill='%23E89A8A'/%3E%3Cpath d='M80 112 Q85 120 90 111 Q95 120 100 112' fill='none' stroke='%234A3222' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FFE69C'/%3E%3Cpath d='M52 68 L44 30 L78 52 Z' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M128 68 L136 30 L102 52 Z' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6' stroke-linejoin='round'/%3E%3Cellipse cx='90' cy='96' rx='50' ry='42' fill='%23F4DFC4' stroke='%234A3222' stroke-width='6'/%3E%3Ccircle cx='70' cy='92' r='7' fill='%234A3222'/%3E%3Ccircle cx='110' cy='92' r='7' fill='%234A3222'/%3E%3Cpolygon points='85,102 95,102 90,108' fill='%23E89A8A'/%3E%3Cpath d='M80 112 Q85 120 90 111 Q95 120 100 112' fill='none' stroke='%234A3222' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="pwaManifestLink" rel="manifest" />
+
+  <!-- Google Fonts: Fredoka (creative bold display) & Nunito (clean readable body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-cream: #FFF8EE;
+      --surface-white: #FFFDF9;
+      --card-yellow: #FFE69C;
+      --card-yellow-border: #EBC668;
+      --card-peach: #FFD1B8;
+      --card-peach-border: #EEB293;
+      --card-blue: #E8F3F8;
+      --card-blue-border: #B7D8E8;
+      --card-tan: #F4EAE1;
+      --card-tan-border: #DFC8B4;
+      --info-bg: #F6EAD8;
+      --info-border: #E5D1B6;
+      --espresso: #4A3222;
+      --espresso-soft: #6E4E38;
+      --espresso-muted: #9E7E63;
+      --accent-green: #2E7D4F;
+      --accent-teal: #3E9178;
+      --accent-danger: #C85A32;
+      --border-soft: #EADBCB;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--espresso);
+      background-image: radial-gradient(#EEDBC2 1.3px, transparent 1.3px);
+      background-size: 24px 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pull-to-refresh indicator drawer */
+    #pullToRefreshBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transform: translateY(-120%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    #pullToRefreshBar.ptr-visible {
+      opacity: 1;
+    }
+
+    #pullToRefreshBar.ptr-dragging {
+      transition: none;
+    }
+
+    .ptr-pill {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.96);
+      border: 2px solid #E8D5BC;
+      box-shadow: 0 6px 18px rgba(74, 50, 34, 0.14);
+      color: var(--espresso);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    @keyframes ptrSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ptr-spin {
+      animation: ptrSpin 0.65s linear infinite;
+    }
+
+    /* 1. Sleek Horizontal Segmented Tab Switcher */
+    .tab-nav {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tab-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(246, 234, 216, 0.9);
+      border: 2px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(74, 50, 34, 0.05);
+    }
+
+    .tab-btn {
+      font-family: 'Fredoka', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 480px) {
+      .tab-btn {
+        font-size: 0.98rem;
+        padding: 10px 18px;
+      }
+    }
+
+    .tab-btn-active {
+      background-color: var(--espresso);
+      color: var(--bg-cream);
+      box-shadow: 0 3px 10px rgba(74, 50, 34, 0.22);
+    }
+
+    .tab-btn-inactive {
+      background-color: transparent;
+      color: var(--espresso-soft);
+    }
+
+    .tab-btn-inactive:hover {
+      background-color: rgba(74, 50, 34, 0.06);
+    }
+
+    /* 2. Clean, Cohesive Two-Tier Action Toolbar */
+    .toolbar {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 3px 10px rgba(74, 50, 34, 0.05);
+      position: relative;
+    }
+
+    .toolbar-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .toolbar-primary .btn-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toolbar-utility {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1.5px dashed var(--border-soft);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .toolbar-utility::-webkit-scrollbar {
+      display: none;
+    }
+
+    .toolbar-utility-left,
+    .toolbar-utility-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .more-menu-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .more-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 170px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(74, 50, 34, 0.16);
+      z-index: 30;
+    }
+
+    .more-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--accent-danger);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .more-item:hover {
+      background: #FDF1EC;
+    }
+
+    .btn {
+      font-family: 'Nunito', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      gap: 5px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--espresso);
+      color: var(--bg-cream);
+      box-shadow: 0 2px 6px rgba(74, 50, 34, 0.18);
+    }
+    .btn-primary:hover { background: #3A2619; }
+
+    .btn-editing {
+      background: var(--accent-green);
+      color: var(--bg-cream);
+      box-shadow: 0 2px 6px rgba(46, 125, 79, 0.2);
+    }
+    .btn-editing:hover { background: #256640; }
+
+    .btn-yellow {
+      background: var(--card-yellow);
+      border-color: var(--card-yellow-border);
+      color: var(--espresso);
+    }
+    .btn-yellow:hover { background: #F7D774; }
+
+    .btn-peach {
+      background: var(--card-peach);
+      border-color: var(--card-peach-border);
+      color: var(--espresso);
+    }
+    .btn-peach:hover { background: #F8BEA0; }
+
+    .btn-cream {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--espresso);
+    }
+    .btn-cream:hover { background: #EAD8BD; }
+
+    .btn-soft {
+      background: var(--bg-cream);
+      border-color: var(--border-soft);
+      color: var(--espresso-soft);
+    }
+    .btn-soft:hover { background: var(--info-bg); }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-sm {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* 3. Tighter Mobile Hero Card */
+    .poster-container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface-white);
+      border: 2px solid var(--border-soft);
+      border-radius: 28px;
+      box-shadow: 0 14px 34px rgba(74, 50, 34, 0.08);
+      padding: 18px 16px 22px;
+    }
+
+    @media (min-width: 640px) {
+      .poster-container {
+        padding: 30px 30px 32px;
+      }
+    }
+
+    .poster-header {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .header-text {
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .poster-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      line-height: 1.06;
+      font-weight: 700;
+      margin: 0;
+      color: var(--espresso);
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .poster-title {
+        font-size: 2.75rem;
+      }
+    }
+
+    .subtitle-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--espresso);
+    }
+
+    @media (min-width: 640px) {
+      .subtitle-pill {
+        margin-top: 10px;
+        padding: 6px 18px;
+        font-size: 0.96rem;
+      }
+    }
+
+    .subtitle-peach {
+      background: var(--card-peach);
+      border: 1.5px solid var(--card-peach-border);
+    }
+
+    .subtitle-blue {
+      background: #DCEEF8;
+      border: 1.5px solid #A7CFE8;
+    }
+
+    .mascot-box {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .mascot-box {
+        width: 126px;
+        height: 126px;
+      }
+    }
+
+    /* Progress Bar Card */
+    .progress-card {
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .progress-card-diet {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+    }
+
+    .progress-card-vax {
+      background: #F2F8FC;
+      border: 2px solid #C7E0EE;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border-soft);
+    }
+
+    .progress-track-vax {
+      background: #D3E8F3;
+    }
+
+    .progress-fill-diet {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F4B942, #E68A5C);
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill-vax {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6CB4D6, #3E9178);
+      transition: width 0.3s ease;
+    }
+
+    /* Edit Hint Banner */
+    .edit-hint {
+      margin-bottom: 16px;
+      background: var(--espresso);
+      color: var(--bg-cream);
+      border-radius: 14px;
+      padding: 10px 16px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    /* Editable Highlight */
+    .edit-mode [contenteditable="true"] {
+      outline: 2px dashed rgba(74, 50, 34, 0.5);
+      outline-offset: 2px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.65);
+      cursor: text;
+    }
+
+    /* Rows List */
+    .rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* Meal Card */
+    .meal-card {
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(74, 50, 34, 0.05);
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .meal-card-even {
+      background: var(--card-yellow);
+      border: 2.5px solid var(--card-yellow-border);
+    }
+
+    .meal-card-odd {
+      background: var(--card-peach);
+      border: 2.5px solid var(--card-peach-border);
+    }
+
+    .meal-done {
+      opacity: 0.78;
+    }
+
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 2.5px solid rgba(74, 50, 34, 0.5);
+      background: var(--surface-white);
+      color: var(--bg-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn-checked-diet {
+      background: var(--espresso);
+      border-color: var(--espresso);
+    }
+
+    .check-btn-checked-vax {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    .meal-time-col {
+      width: 96px;
+      flex-shrink: 0;
+      border-right: 2px solid rgba(74, 50, 34, 0.2);
+      padding-right: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    @media (min-width: 640px) {
+      .meal-time-col {
+        width: 128px;
+        font-size: 1.55rem;
+      }
+    }
+
+    .meal-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      .meal-title {
+        font-size: 1.38rem;
+      }
+    }
+
+    .line-through {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+
+    .meal-notes {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--espresso-soft);
+      margin-top: 2px;
+    }
+
+    .bowl-wrap {
+      display: none;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 520px) {
+      .bowl-wrap {
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    .bowl-clickable {
+      cursor: pointer;
+    }
+    .bowl-clickable:hover {
+      transform: scale(1.06);
+    }
+
+    .delete-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(200, 90, 50, 0.15);
+      color: var(--accent-danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .delete-btn:hover {
+      background: var(--accent-danger);
+      color: #fff;
+    }
+
+    /* Info Cards Grid (Diet) */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .info-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .info-card {
+      background: var(--info-bg);
+      border: 2px solid var(--info-border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .info-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .info-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      margin: 0 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--espresso-soft);
+      line-height: 1.35;
+      width: 100%;
+    }
+
+    /* Vaccination Card */
+    .vax-card {
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(74, 50, 34, 0.05);
+    }
+
+    .vax-card-even {
+      background: var(--card-blue);
+      border: 2.5px solid var(--card-blue-border);
+    }
+
+    .vax-card-odd {
+      background: var(--card-tan);
+      border: 2.5px solid var(--card-tan-border);
+    }
+
+    .vax-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .vax-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge-age {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--espresso);
+      color: var(--bg-cream);
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    .badge-status {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-done {
+      background: rgba(62, 145, 120, 0.2);
+      color: #266351;
+    }
+
+    .badge-pending {
+      background: rgba(230, 138, 92, 0.22);
+      color: #994722;
+    }
+
+    .vax-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 2px solid rgba(74, 50, 34, 0.1);
+    }
+
+    @media (min-width: 640px) {
+      .vax-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-label span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--espresso-soft);
+      letter-spacing: 0.03em;
+    }
+
+    .input-label input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface-white);
+      border: 1.5px solid rgba(74, 50, 34, 0.25);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .watch-card {
+      background: var(--info-bg);
+      border: 2px solid var(--info-border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .watch-card {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+
+    /* Footer */
+    .poster-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--espresso-muted);
+    }
+
+    .last-refreshed {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+    }
+
+    .sync-status {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--espresso-soft);
+    }
+
+    .sync-status-problem {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #FDF1EC;
+      color: #994722;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .age-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--info-bg);
+      border: 1.5px solid var(--info-border);
+    }
+
+    .age-card strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .age-card span {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--espresso-soft);
+    }
+
+    .age-card > div {
+      flex: 1 1 190px;
+    }
+
+    .age-card label {
+      flex: 0 0 auto;
+    }
+
+    .age-card input {
+      display: block;
+      min-height: 44px;
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface-white);
+      border: 1.5px solid rgba(74, 50, 34, 0.25);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .vax-due {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #2F6F8F;
+    }
+
+    .vax-due-now {
+      color: #994722;
+    }
+
+    .season-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .season-btn {
+      min-height: 48px;
+      padding: 5px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--info-border);
+      background: var(--bg-cream);
+      color: var(--espresso-soft);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .season-btn small {
+      display: block;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .season-btn[aria-pressed="true"] {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: var(--bg-cream);
+    }
+
+    .season-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--espresso-soft);
+    }
+
+    .season-note .btn {
+      min-height: 44px;
+    }
+
+    .rows-empty {
+      margin: 0;
+      padding: 24px 12px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--espresso-soft);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(74, 50, 34, 0.45);
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-white);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(74, 50, 34, 0.25);
+      color: var(--espresso);
+    }
+
+    .modal-step {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--espresso);
+      color: var(--bg-cream);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(74, 50, 34, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFDF9 !important;
+        padding: 0 !important;
+      }
+      .poster-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pull-to-Refresh Indicator -->
+  <div id="pullToRefreshBar" class="no-print" aria-hidden="true">
+    <div class="ptr-pill">
+      <svg id="ptrIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v15m0 0l-6-6m6 6l6-6" />
+      </svg>
+      <span id="ptrText">Pull down to refresh</span>
+    </div>
+  </div>
+
+  <!-- Top Segmented Tab Switcher -->
+  <nav class="tab-nav no-print" aria-label="Chart Switcher">
+    <div class="tab-group">
+      <button id="tabDietBtn" type="button" class="tab-btn tab-btn-active">
+        <span>🍽️</span>
+        <span>Diet Chart</span>
+      </button>
+      <button id="tabVaxBtn" type="button" class="tab-btn tab-btn-inactive">
+        <span>💉</span>
+        <span>Vaccinations</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Cohesive Two-Tier Action Toolbar -->
+  <div class="toolbar no-print">
+    <!-- Primary Row -->
+    <div class="toolbar-primary">
+      <button id="toggleEditBtn" type="button" class="btn btn-primary btn-main">
+        <span>✏️</span>
+        <span id="editBtnLabel">Edit Chart</span>
+      </button>
+      <button id="addMealBtn" type="button" class="btn btn-yellow btn-main">+ Add Meal</button>
+      <button id="addVaxBtn" type="button" class="btn btn-yellow btn-main hidden">+ Add Vaccine</button>
+      <div class="more-menu-wrap">
+        <button id="moreMenuBtn" type="button" class="btn btn-cream btn-icon" title="More options" aria-label="More options" aria-expanded="false">
+          <span style="font-size: 1.15rem; line-height: 1;">⋯</span>
+        </button>
+        <div id="moreDropdown" class="more-dropdown hidden" role="menu">
+          <button id="resetDefaultBtn" type="button" class="more-item" role="menuitem">
+            <span>↺</span>
+            <span>Reset to Default</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Utility Row -->
+    <div class="toolbar-utility">
+      <div class="toolbar-utility-left">
+        <button id="resetDayBtn" type="button" class="btn btn-soft btn-sm">Reset Day</button>
+        <button id="refreshBtn" type="button" class="btn btn-soft btn-icon-sm" title="Refresh charts" aria-label="Refresh charts">
+          <svg id="refreshBtnIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+      <div class="toolbar-utility-right">
+        <button id="installAppBtn" type="button" class="btn btn-cream btn-sm">📲 Install App</button>
+        <button id="printBtn" type="button" class="btn btn-peach btn-sm">🖨️ Print</button>
+      </div>
+    </div>
+  </div>
+
+  <p id="syncStatus" class="sync-status no-print" role="status"></p>
+
+  <!-- Main Poster Container -->
+  <main id="poster" class="poster-container">
+
+    <!-- ==================== TAB 1: DAILY DIET CHART ==================== -->
+    <div id="dietView">
+      <header class="poster-header">
+        <div class="header-text">
+          <h1 id="chartTitle" class="poster-title">STAR'S DAILY<br />DIET CHART</h1>
+          <div class="subtitle-pill subtitle-peach">
+            <span id="dietAge"></span><span id="chartSubtitle">Winter Schedule</span>
+          </div>
+        </div>
+        <div class="mascot-box">
+          <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Cute creamy beige kitten Star">
+            <path d="M148 36 L152 46 L162 50 L152 54 L148 64 L144 54 L134 50 L144 46 Z" fill="#FFE69C" stroke="#4A3222" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#4A3222" stroke-width="14" stroke-linecap="round"/>
+            <path d="M128 135 C152 135, 160 112, 146 98" fill="none" stroke="#F4DFC4" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="90" cy="126" rx="42" ry="34" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+            <ellipse cx="90" cy="128" rx="22" ry="20" fill="#FFF8EE"/>
+            <ellipse cx="70" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
+            <ellipse cx="110" cy="154" rx="13" ry="9" fill="#FFF8EE" stroke="#4A3222" stroke-width="3.5"/>
+            <path d="M52 68 L44 30 L78 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M55 60 L50 40 L69 52 Z" fill="#F7C1B2"/>
+            <path d="M128 68 L136 30 L102 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M125 60 L130 40 L111 52 Z" fill="#F7C1B2"/>
+            <ellipse cx="90" cy="78" rx="46" ry="36" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+            <path d="M90 44 L90 56 M76 47 L79 56 M104 47 L101 56" stroke="#B88B61" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="62" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
+            <ellipse cx="118" cy="88" rx="8" ry="5" fill="#F7B7A3" opacity="0.8"/>
+            <circle cx="71" cy="78" r="6" fill="#4A3222"/>
+            <circle cx="69" cy="76" r="2.2" fill="#FFFFFF"/>
+            <circle cx="109" cy="78" r="6" fill="#4A3222"/>
+            <circle cx="107" cy="76" r="2.2" fill="#FFFFFF"/>
+            <polygon points="86,85 94,85 90,90" fill="#E89A8A"/>
+            <path d="M82 92 Q86 98 90 91 Q94 98 98 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 82 L32 79 M48 88 L31 90 M132 82 L148 79 M132 88 L149 90" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <section class="age-card no-print">
+        <div>
+          <strong id="ageTitle"></strong>
+          <span id="ageAdvice"></span>
+        </div>
+        <label for="dobInput">
+          <span>Star's birthday</span>
+          <input id="dobInput" type="date" min="2000-01-01" />
+        </label>
+      </section>
+
+      <div id="seasonNav" class="season-nav no-print" role="group" aria-label="Seasonal meal plan"></div>
+      <div class="season-note no-print">
+        <span id="seasonNote"></span>
+        <button id="useSeasonBtn" type="button" class="btn btn-yellow hidden">Use this plan now</button>
+      </div>
+
+      <section id="dietProgress" class="progress-card progress-card-diet no-print">
+        <div class="progress-header">
+          <span>Today's Feeding Progress</span>
+          <span id="progressText" style="color: #B5653B;">0 / 5 Meals Fed Today</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill-diet"></div>
+        </div>
+      </section>
+
+      <div id="editHintDiet" class="edit-hint no-print hidden">
+        ✏️ Edit Mode is ON — Click any text or bowl icon to edit! Changes auto-save.
+      </div>
+
+      <section id="mealsContainer" class="rows-list"></section>
+
+      <section class="info-grid">
+        <div class="info-card">
+          <div class="info-icon-box" style="background: #FFE69C; border: 2px solid #EBC668;">
+            <span style="font-size: 1.5rem;">🏅</span>
+          </div>
+          <h3>Top Brands</h3>
+          <p id="infoBrands">Drools, Whiskas, Me-O, Sheba, Schesir</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon-box" style="background: #FFD1B8; border: 2px solid #EEB293;">
+            <span style="font-size: 1.5rem;">🍗</span>
+          </div>
+          <h3>Home Treat</h3>
+          <p id="infoTreat">Plain boiled chicken — shredded, no bones, no salt, max 10%</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon-box" style="background: #DCEEF8; border: 2px solid #A7CFE8;">
+            <span style="font-size: 1.5rem;">💧</span>
+          </div>
+          <h3>Rule</h3>
+          <p id="infoRule">Fresh lukewarm water • NO COW'S MILK!</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: VACCINATION CHART ==================== -->
+    <div id="vaxView" class="hidden">
+      <header class="poster-header">
+        <div class="header-text">
+          <h1 id="vaxTitle" class="poster-title">STAR'S<br />VACCINATION CHART</h1>
+          <div class="subtitle-pill subtitle-blue">
+            <span id="vaxAge"></span><span id="vaxSubtitle">Core &amp; Booster Schedule</span>
+          </div>
+        </div>
+        <div class="mascot-box">
+          <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Healthy kitten Star with shield">
+            <path d="M138 28 L162 36 L160 60 C158 74 149 84 138 88 C127 84 118 74 116 60 L114 36 Z" fill="#8CC5E3" stroke="#4A3222" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M138 46 L138 66 M128 56 L148 56" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="82" cy="126" rx="40" ry="33" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+            <ellipse cx="82" cy="128" rx="20" ry="18" fill="#FFF8EE"/>
+            <path d="M46 68 L38 30 L70 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M118 68 L126 30 L94 52 Z" fill="#F4DFC4" stroke="#4A3222" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="82" cy="78" rx="44" ry="35" fill="#F4DFC4" stroke="#4A3222" stroke-width="4"/>
+            <path d="M59 78 Q65 71 71 78 M93 78 Q99 71 105 78" fill="none" stroke="#4A3222" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="78,85 86,85 82,90" fill="#E89A8A"/>
+            <path d="M74 92 Q78 98 82 91 Q86 98 90 92" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <section class="progress-card progress-card-vax no-print">
+        <div class="progress-header">
+          <span>Vaccination Progress</span>
+          <span id="vaxProgressText" style="color: #2F6F8F;">0 of 4 done</span>
+        </div>
+        <div class="progress-track progress-track-vax">
+          <div id="vaxProgressBar" class="progress-fill-vax"></div>
+        </div>
+      </section>
+
+      <div id="editHintVax" class="edit-hint no-print hidden">
+        ✏️ Edit Mode is ON — Click any vaccine title, age window, or detail to edit!
+      </div>
+
+      <section id="vaxContainer" class="rows-list"></section>
+
+      <section class="watch-card">
+        <div class="info-icon-box" style="background: #FFE69C; border: 2px solid #EBC668; margin: 0;">
+          <span style="font-size: 1.6rem;">🛡️</span>
+        </div>
+        <div>
+          <h3 class="font-display" style="margin: 0 0 4px; text-transform: uppercase;">Post-Vaccine Watch</h3>
+          <p id="vaxWatchText" style="margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--espresso-soft);">
+            Mild sleepiness, slight soreness, or skipping one meal for 24–48 hrs is common; consult a vet for persistent lethargy or vomiting.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="poster-footer">
+      Made with love for Star 🐾 • Jaipur, India
+      <span id="lastRefreshedText" class="last-refreshed"></span>
+    </footer>
+  </main>
+
+  <!-- Add to Home Screen Modal -->
+  <div id="installModal" class="modal-backdrop no-print hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div>
+          <h2 class="font-display" style="margin:0; font-size:1.4rem;">Add Star Care to Home Screen</h2>
+          <p style="margin:4px 0 0; font-size:0.8rem; font-weight:700; color:var(--espresso-soft);">One-tap access like a native app</p>
+        </div>
+        <button id="closeInstallBtn" type="button" class="btn btn-soft btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-step" style="background:#FFF8EE; border:2px solid #EEDBC2;">
+        <strong>🍎 iPhone (Safari)</strong><br />
+        Tap the <strong>Share (↑)</strong> button → scroll down and tap <strong>Add to Home Screen</strong>.
+      </div>
+      <div class="modal-step" style="background:#F2F8FC; border:2px solid #C7E0EE;">
+        <strong>🤖 Android (Chrome)</strong><br />
+        Tap the <strong>⋮ Menu</strong> (top-right) → tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.
+      </div>
+      <button id="gotItInstallBtn" type="button" class="btn btn-primary" style="width:100%; margin-top:14px; padding:11px;">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop no-print hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 id="confirmTitle" class="font-display" style="margin:0 0 8px; font-size:1.35rem;">Reset Chart?</h2>
+      <p id="confirmMessage" style="margin:0 0 18px; font-size:0.92rem; font-weight:700; color:var(--espresso-soft);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button id="confirmCancel" type="button" class="btn btn-soft">Cancel</button>
+        <button id="confirmOk" type="button" class="btn btn-primary">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ---------- Family sharing setup ----------
+      // Paste the Firebase Realtime Database address between the quotes to share the
+      // chart. Left empty, the chart saves on this device only.
+      // The family code is never written here: it is the part after # in the family link.
+      const DATABASE_URL = 'https://star-care-47032-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+      const STORAGE_KEY = 'star_kitten_diet_chart_v3';
+
+      const DEFAULT_DATA = {
+        activeTab: 'diet',
+        dob: '', // Star's date of birth, as YYYY-MM-DD
+        planChoice: 'auto', // 'auto' follows the date, or the name of a season
+        seasons: {
+          winter: {
+            title: "STAR'S DAILY\nDIET CHART",
+            subtitle: "Winter Schedule",
+            brands: 'Drools, Whiskas, Me-O, Sheba, Schesir',
+            treat: 'Plain boiled chicken — shredded, no bones, no salt, max 10%',
+            rule: "Fresh lukewarm water • NO COW'S MILK!"
+          },
+          summer: {
+            title: "STAR'S DAILY\nDIET CHART",
+            subtitle: 'Summer Schedule',
+            brands: 'Drools, Whiskas, Me-O, Sheba, Schesir',
+            treat: 'Plain boiled chicken — shredded, no bones, no salt, max 10%',
+            rule: "Fresh cool water in 2–3 bowls • Clear leftovers in 30 min • NO COW'S MILK!"
+          },
+          monsoon: {
+            title: "STAR'S DAILY\nDIET CHART",
+            subtitle: 'Monsoon Schedule',
+            brands: 'Drools, Whiskas, Me-O, Sheba, Schesir',
+            treat: 'Plain boiled chicken — shredded, no bones, no salt, max 10%',
+            rule: "Fresh clean water • Keep kibble dry and airtight • NO COW'S MILK!"
+          }
+        },
+        // A meal with no season belongs to the winter plan.
+        meals: [
+          { id: 'm1', time: '7:00 AM', title: 'Warm Wet Kitten Mousse', notes: '1/3 pouch (20–25g) • Serve lukewarm', type: 'wet', fed: false },
+          { id: 'm2', time: '11:00 AM', title: 'Softened Kitten Kibble', notes: '1–2 tbsp soaked in warm water', type: 'kibble', fed: false },
+          { id: 'm3', time: '3:00 PM', title: 'Warm Wet Kitten Mousse', notes: '1/3 pouch (20–25g) • Mix 1 tsp warm water', type: 'wet', fed: false },
+          { id: 'm4', time: '7:00 PM', title: 'Softened Kitten Kibble', notes: '1–2 tbsp soaked in warm water', type: 'kibble', fed: false },
+          { id: 'm5', time: '10:30 PM', title: 'Warm Wet Kitten Mousse', notes: 'Bedtime meal • Cozy & warm', type: 'wet', fed: false },
+          { id: 's1', season: 'summer', time: '6:30 AM', title: 'Wet Kitten Food', notes: 'Before the heat • Portion as per vet', type: 'wet', fed: false },
+          { id: 's2', season: 'summer', time: '1:30 PM', title: 'Kitten Kibble', notes: 'In a cool room • Portion as per vet', type: 'kibble', fed: false },
+          { id: 's3', season: 'summer', time: '8:30 PM', title: 'Wet Kitten Food', notes: 'After it cools down • Mix in 1–2 tsp water', type: 'wet', fed: false },
+          { id: 'r1', season: 'monsoon', time: '7:30 AM', title: 'Wet Kitten Food', notes: 'Fresh pouch • Portion as per vet', type: 'wet', fed: false },
+          { id: 'r2', season: 'monsoon', time: '7:30 PM', title: 'Kitten Kibble', notes: 'From an airtight box • Portion as per vet', type: 'kibble', fed: false }
+        ],
+        vax: {
+          title: "STAR'S\nVACCINATION CHART",
+          subtitle: "Core & Booster Schedule",
+          watch: "Mild sleepiness, slight soreness, or skipping one meal for 24–48 hrs is common; consult a vet for persistent lethargy or vomiting.",
+          items: [
+            { id: 'v1', age: '6–8 Weeks', title: 'First FVRCP / Tricat Dose', details: 'Protects against Feline Viral Rhinotracheitis, Calicivirus & Panleukopenia (often with health check & deworming).', dateGiven: '', notes: '', done: false },
+            { id: 'v2', age: '10–12 Weeks', title: 'Second FVRCP Dose & Optional FeLV', details: 'Second booster for core protection; discuss Feline Leukemia Virus (FeLV) vaccine based on lifestyle.', dateGiven: '', notes: '', done: false },
+            { id: 'v3', age: '14–16 Weeks', title: 'Final Kitten FVRCP & First Rabies Shot', details: 'Final booster in initial series + mandatory anti-rabies vaccine.', dateGiven: '', notes: '', done: false },
+            { id: 'v4', age: 'Annual Booster', title: 'Yearly Booster Checkup', details: 'Annual FVRCP & rabies booster as advised by vet.', dateGiven: '', notes: '', done: false }
+          ]
+        }
+      };
+
+      // Seasons for Jaipur. Months are 0 to 11, as JavaScript counts them.
+      const SEASONS = [
+        { id: 'winter', label: 'Winter', span: 'Oct–Feb', months: [9, 10, 11, 0, 1] },
+        { id: 'summer', label: 'Summer', span: 'Mar–Jun', months: [2, 3, 4, 5] },
+        { id: 'monsoon', label: 'Monsoon', span: 'Jul–Sep', months: [6, 7, 8] }
+      ];
+      let previewSeason = null; // a plan opened on this device that is not the one in use
+
+      const seasonName = id => SEASONS.find(x => x.id === id).label;
+      const seasonByDate = () => SEASONS.find(x => x.months.includes(new Date().getMonth())).id;
+      const seasonInUse = () => (SEASONS.some(x => x.id === state.planChoice) ? state.planChoice : seasonByDate());
+      const seasonShown = () => previewSeason || seasonInUse();
+      const mealSeason = meal => meal.season || 'winter';
+      const mealsShown = () => state.meals.filter(meal => mealSeason(meal) === seasonShown());
+
+      // ---------- Age ----------
+      const DAY = 86400000;
+      const pad = n => String(n).padStart(2, '0');
+      const toDateText = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const showDate = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      // Reads YYYY-MM-DD as a local date. new Date(text) would read it as UTC.
+      function parseDate(text) {
+        const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
+        return parts ? new Date(+parts[1], parts[2] - 1, +parts[3]) : null;
+      }
+
+      function addDays(date, days) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+      }
+
+      function getAge() {
+        const born = parseDate(state.dob);
+        const today = parseDate(toDateText(new Date()));
+        if (!born || born > today) return null;
+        const weeks = Math.floor(Math.round((today - born) / DAY) / 7);
+        let months = (today.getFullYear() - born.getFullYear()) * 12 + today.getMonth() - born.getMonth();
+        if (today.getDate() < born.getDate()) months -= 1;
+        const years = Math.floor(months / 12);
+        const text = weeks < 16 ? plural(weeks, 'week')
+          : months < 12 ? plural(months, 'month')
+          : plural(years, 'year') + (months % 12 ? ' ' + plural(months % 12, 'month') : '');
+        const stage = years < 1 ? 'Kitten' : years < 7 ? 'Young adult' : years < 11 ? 'Mature adult' : 'Senior';
+        return { months, text, stage };
+      }
+
+      // Meals a day by age, from the Cornell Feline Health Center.
+      function mealAdvice(age, planned) {
+        const have = `This plan has ${planned}.`;
+        if (age.months < 6) {
+          return planned < 3 ? `Under 6 months, kittens need at least 3 meals a day. ${have}` : `At least 3 small meals a day until 6 months. ${have}`;
+        }
+        if (age.months < 12) return `From 6 to 12 months, 2 meals a day usually suit best. ${have}`;
+        return `Adult cats usually do well on 1 or 2 meals a day. ${have}`;
+      }
+
+      // Turns "10–12 Weeks" into dates. A yearly booster counts from the last dose given.
+      function vaccineDue(item) {
+        if (item.done) return null;
+        const today = parseDate(toDateText(new Date()));
+        if (/annual|yearly/i.test(item.age)) {
+          const others = state.vax.items.filter(v => v.id !== item.id && !/annual|yearly/i.test(v.age));
+          const dates = others.map(v => v.dateGiven).filter(Boolean).sort();
+          if (!others.length || !others.every(v => v.done) || !dates.length) return { text: 'Due 1 year after the last kitten dose', now: false };
+          const last = parseDate(dates[dates.length - 1]);
+          const due = new Date(last.getFullYear() + 1, last.getMonth(), last.getDate());
+          return today >= due ? { text: `Due since ${showDate(due)}`, now: true } : { text: `Due ${showDate(due)}`, now: false };
+        }
+        const born = parseDate(state.dob);
+        const weeks = /(\d+)\s*(?:[–—-]\s*(\d+)\s*)?weeks?/i.exec(item.age);
+        if (!born || !weeks) return null;
+        const from = addDays(born, weeks[1] * 7);
+        const to = addDays(born, (weeks[2] || weeks[1]) * 7 + 6);
+        const range = `${showDate(from)} to ${showDate(to)}`;
+        if (today < from) return { text: `Due ${range}`, now: false };
+        if (today <= to) return { text: `Due now: ${range}`, now: true };
+        return { text: `Was due by ${showDate(to)}. Not done yet? Ask your vet.`, now: true };
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('star_kitten_diet_chart_v2');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed.vax) parsed.vax = deepClone(DEFAULT_DATA.vax);
+            if (!parsed.activeTab) parsed.activeTab = 'diet';
+            if (!Array.isArray(parsed.meals)) parsed.meals = deepClone(DEFAULT_DATA.meals);
+            if (!parsed.seasons) {
+              // Saved before seasonal plans existed: that chart becomes the winter plan.
+              parsed.seasons = deepClone(DEFAULT_DATA.seasons);
+              ['title', 'subtitle'].forEach(key => { if (parsed[key]) parsed.seasons.winter[key] = parsed[key]; });
+              Object.assign(parsed.seasons.winter, parsed.info || {});
+              parsed.meals = parsed.meals.concat(deepClone(DEFAULT_DATA.meals.filter(meal => meal.season)));
+              parsed.meals.forEach(meal => { delete meal.order; });
+              parsed.planChoice = 'auto';
+              ['title', 'subtitle', 'info'].forEach(key => { delete parsed[key]; });
+            }
+            if (typeof parsed.dob !== 'string') {
+              // The age used to be typed into the subtitles. Now it is worked out.
+              parsed.dob = '';
+              [parsed.vax, ...Object.values(parsed.seasons)].forEach(part => {
+                part.subtitle = String(part.subtitle || '').replace(/^(2-Month-Old|Growing) Kitten\s*[•·]\s*/, '');
+              });
+            }
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('localStorage load failed:', err);
+        }
+        return deepClone(DEFAULT_DATA);
+      }
+
+      // ---------- Shared storage ----------
+      // Every meal and every vaccine is its own shared record, so two people ticking
+      // different things never overwrite each other.
+      const COLLECTIONS = ['meals', 'vaccines', 'settings'];
+      const TAB_KEY = 'star_kitten_active_tab';
+      const CODE_KEY = 'star_kitten_family_code';
+      const isShared = DATABASE_URL !== '';
+      const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+      let db = null;
+      let canWrite = !isShared;     // false until the shared chart has loaded
+      let isLoaded = !isShared;     // true once there is something real to show
+      let renderWaiting = false;    // a remote change arrived while someone was typing
+      const saved = new Map();      // path -> body, as last delivered by the shared store
+      const pending = new Map();    // path -> { patch, remove, version }, not yet confirmed
+      const confirmed = new Set();  // collections the store has answered for in full
+
+      function withOrder(items) {
+        let last = -1;
+        return items.map(item => {
+          last = typeof item.order === 'number' && item.order > last ? item.order : last + 1;
+          item.order = last;
+          return item;
+        });
+      }
+
+      function stateToDocs(src) {
+        const docs = new Map();
+        const addItems = (name, items) => withOrder(items).forEach(({ id, ...body }) => docs.set(`${name}/${id}`, body));
+        addItems('meals', src.meals);
+        addItems('vaccines', src.vax.items);
+        SEASONS.forEach(({ id }) => docs.set(`settings/diet-${id}`, { ...src.seasons[id] }));
+        docs.set('settings/plan', { choice: src.planChoice });
+        docs.set('settings/profile', { dob: src.dob });
+        docs.set('settings/vax', { title: src.vax.title, subtitle: src.vax.subtitle, watch: src.vax.watch });
+        return docs;
+      }
+
+      function currentDocs() {
+        const docs = new Map(saved);
+        pending.forEach((job, path) => {
+          if (job.remove) docs.delete(path);
+          else docs.set(path, { ...(docs.get(path) || {}), ...job.patch });
+        });
+        return docs;
+      }
+
+      function docsToState(docs) {
+        const next = deepClone(DEFAULT_DATA);
+        next.activeTab = state.activeTab;
+        if (docs.size === 0) return next; // nobody has saved anything yet
+        const items = name => [...docs]
+          .filter(([path]) => path.startsWith(name + '/'))
+          .map(([path, body]) => ({ ...body, id: path.slice(name.length + 1) }))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        next.meals = items('meals');
+        next.vax.items = items('vaccines');
+        const vax = docs.get('settings/vax') || {};
+        SEASONS.forEach(({ id }) => {
+          const text = docs.get(`settings/diet-${id}`) || {};
+          Object.keys(next.seasons[id]).forEach(key => { next.seasons[id][key] = text[key] || next.seasons[id][key]; });
+        });
+        next.dob = (docs.get('settings/profile') || {}).dob || '';
+        next.planChoice = (docs.get('settings/plan') || {}).choice || 'auto';
+        ['title', 'subtitle', 'watch'].forEach(key => { next.vax[key] = vax[key] || next.vax[key]; });
+        return next;
+      }
+
+      function setStatus(text, isProblem) {
+        const el = document.getElementById('syncStatus');
+        if (el.textContent !== text) el.textContent = text;
+        el.classList.toggle('sync-status-problem', !!isProblem);
+      }
+
+      function isTyping() {
+        const el = document.activeElement;
+        return !!el && !!el.closest('#poster') && (el.isContentEditable || el.tagName === 'INPUT');
+      }
+
+      function showSharedState() {
+        state = docsToState(currentDocs());
+        if (isTyping()) renderWaiting = true;
+        else render();
+      }
+
+      function queueWrite(path, change) {
+        const job = pending.get(path) || { patch: {}, remove: false, version: 0, running: false };
+        job.version += 1;
+        if (change.remove) { job.remove = true; job.patch = {}; }
+        else { job.remove = false; job.patch = { ...job.patch, ...change.patch }; }
+        pending.set(path, job);
+        return job.running ? job.promise : (job.promise = runWrites(path, job));
+      }
+
+      // One write at a time per document. Changes made meanwhile go in the next round.
+      async function runWrites(path, job) {
+        job.running = true;
+        try {
+          let version;
+          do {
+            version = job.version;
+            const ref = db.doc(path);
+            if (job.remove) await ref.delete();
+            else if (saved.has(path)) await ref.update({ ...job.patch });
+            else await ref.set({ ...job.patch });
+            if (job.remove) saved.delete(path);
+            else saved.set(path, { ...(saved.get(path) || {}), ...job.patch });
+          } while (version !== job.version);
+        } finally {
+          pending.delete(path);
+        }
+      }
+
+      async function saveShared(showMsg) {
+        const before = currentDocs();
+        const after = stateToDocs(state);
+        const writes = [];
+        after.forEach((body, path) => {
+          const old = before.get(path);
+          const patch = {};
+          Object.keys(body).forEach(key => { if (!old || !sameValue(old[key], body[key])) patch[key] = body[key]; });
+          if (Object.keys(patch).length) writes.push(queueWrite(path, { patch }));
+        });
+        before.forEach((_, path) => { if (!after.has(path)) writes.push(queueWrite(path, { remove: true })); });
+        if (!writes.length) return;
+        const results = await Promise.allSettled(writes);
+        const failed = results.find(r => r.status === 'rejected');
+        if (failed) {
+          console.warn('Shared save failed:', failed.reason);
+          showSharedState();
+          showToast('Not saved. Please try again.');
+        } else if (showMsg) {
+          showToast('Changes saved!');
+        }
+      }
+
+      function persistState(showMsg) {
+        if (isShared) {
+          if (canWrite) saveShared(showMsg);
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (showMsg) showToast('Changes saved!');
+        } catch (err) {
+          console.warn('localStorage save failed:', err);
+          showToast('This browser could not save the change.');
+        }
+      }
+
+      function selectTab(tab) {
+        state.activeTab = tab;
+        if (isShared) {
+          try { localStorage.setItem(TAB_KEY, tab); } catch (err) { /* only a convenience */ }
+        } else {
+          persistState(false);
+        }
+        render();
+      }
+
+      function applySnapshot(name, snap) {
+        const seen = new Set();
+        snap.docs.forEach(doc => {
+          seen.add(`${name}/${doc.id}`);
+          saved.set(`${name}/${doc.id}`, doc.data());
+        });
+        [...saved.keys()].forEach(path => { if (path.startsWith(name + '/') && !seen.has(path)) saved.delete(path); });
+        if (!snap.metadata.fromCache) confirmed.add(name);
+      }
+
+      // The family code comes from the link and is remembered for later visits.
+      function getFamilyCode() {
+        const isCode = text => /^[A-Za-z0-9_-]{20,}$/.test(text || '');
+        const fromLink = location.hash.slice(1);
+        try {
+          if (isCode(fromLink)) {
+            localStorage.setItem(CODE_KEY, fromLink);
+            return fromLink;
+          }
+          const remembered = localStorage.getItem(CODE_KEY);
+          if (isCode(remembered)) {
+            history.replaceState(null, '', '#' + remembered); // so Add to Home Screen keeps it
+            return remembered;
+          }
+        } catch (err) { /* storage blocked: the link itself still works */ }
+        return isCode(fromLink) ? fromLink : null;
+      }
+
+      // Talks to Firebase over its plain web address: live updates in, small writes out.
+      function connectDatabase(code) {
+        const root = `${DATABASE_URL.replace(/\/+$/, '')}/families/${code}`;
+        const listeners = [];
+        let tree = {};
+        let loaded = false;
+        let online = false;
+        let source = null;
+
+        const snapshot = name => ({
+          docs: Object.entries(tree[name] || {}).map(([id, body]) => ({ id, data: () => body })),
+          metadata: { fromCache: !online, hasPendingWrites: false }
+        });
+        const notify = () => { if (loaded) listeners.forEach(l => l.next(snapshot(l.name))); };
+
+        // Firebase sends { path, data }: a new value for one place in the tree.
+        function setAt(path, value) {
+          const keys = path.split('/').filter(Boolean);
+          if (!keys.length) { tree = value || {}; return; }
+          const lastKey = keys.pop();
+          tree = { ...tree };
+          let node = tree;
+          keys.forEach(key => { node[key] = { ...(node[key] || {}) }; node = node[key]; });
+          if (value === null) delete node[lastKey];
+          else node[lastKey] = value;
+        }
+
+        function listen() {
+          if (source) source.close();
+          source = new EventSource(root + '.json');
+          source.addEventListener('put', e => {
+            const { path, data } = JSON.parse(e.data);
+            setAt(path, data);
+            loaded = true;
+            online = true;
+            notify();
+          });
+          source.addEventListener('patch', e => {
+            const { path, data } = JSON.parse(e.data);
+            Object.entries(data).forEach(([key, value]) => setAt(`${path}/${key}`, value));
+            notify();
+          });
+          source.addEventListener('cancel', () => {
+            source.close();
+            listeners.forEach(l => l.error(new Error('access removed')));
+          });
+          source.onerror = () => {
+            online = false;
+            notify();
+            if (source.readyState === EventSource.CLOSED) setTimeout(listen, 5000);
+          };
+        }
+
+        async function send(path, method, body) {
+          const response = await fetch(`${root}/${path}.json`, {
+            method,
+            body: body === undefined ? undefined : JSON.stringify(body)
+          });
+          if (!response.ok) throw new Error(`Database answered ${response.status}`);
+        }
+
+        listen();
+        // Phones drop the live connection while the screen is off.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) listen(); });
+
+        return {
+          collection: name => ({
+            onSnapshot: (next, error) => {
+              listeners.push({ name, next, error });
+              if (loaded) next(snapshot(name));
+            },
+            get: async () => {
+              const response = await fetch(`${root}/${name}.json`, { cache: 'no-store' });
+              if (!response.ok) throw new Error(`Database answered ${response.status}`);
+              setAt(name, await response.json());
+              online = true;
+              return snapshot(name);
+            }
+          }),
+          doc: path => ({
+            set: body => send(path, 'PUT', body),
+            update: patch => send(path, 'PATCH', patch),
+            delete: () => send(path, 'DELETE')
+          })
+        };
+      }
+
+      function startSharing() {
+        try { state.activeTab = localStorage.getItem(TAB_KEY) === 'vax' ? 'vax' : 'diet'; } catch (err) { /* start on diet */ }
+        setStatus('Loading the shared chart…');
+        let stopped = false;
+
+        const code = getFamilyCode();
+        if (!code) {
+          setStatus('Open the full family link (it ends with # and a code) to see the shared chart.', true);
+          return;
+        }
+
+        const slowTimer = setTimeout(() => {
+          if (saved.size) {
+            isLoaded = true;
+            showSharedState();
+            setStatus('Can\'t reach the shared chart. These ticks may be out of date.', true);
+          } else {
+            setStatus('Can\'t reach the shared chart yet. Still trying…', true);
+          }
+        }, 10000);
+
+        const stop = (err) => {
+          console.warn('Shared chart stopped:', err);
+          clearTimeout(slowTimer);
+          stopped = true;
+          canWrite = false;
+          isEditMode = false;
+          render();
+          setStatus('The shared chart is not available. Close this page and open it again.', true);
+        };
+
+        db = connectDatabase(code);
+        COLLECTIONS.forEach(name => {
+          db.collection(name).onSnapshot(snap => {
+            if (stopped) return;
+            applySnapshot(name, snap);
+            if (confirmed.size < COLLECTIONS.length) return;
+            clearTimeout(slowTimer);
+            isLoaded = true;
+            canWrite = true;
+            showSharedState();
+            if (snap.metadata.fromCache && !snap.metadata.hasPendingWrites) setStatus('Connection lost. These ticks may be out of date.', true);
+            else setStatus('Shared with family. Everyone sees changes as they happen.');
+          }, stop);
+        });
+      }
+
+      async function reloadChart() {
+        if (!isShared) {
+          await new Promise(resolve => setTimeout(resolve, 600));
+          state = loadLocalState();
+          return;
+        }
+        if (!db) throw new Error('not connected');
+        const snaps = await Promise.all(COLLECTIONS.map(name => db.collection(name).get()));
+        snaps.forEach((snap, i) => applySnapshot(COLLECTIONS[i], snap));
+        state = docsToState(currentDocs());
+        if (snaps.some(snap => snap.metadata.fromCache)) throw new Error('offline');
+      }
+
+      let state = isShared ? deepClone(DEFAULT_DATA) : loadLocalState();
+      let isEditMode = false;
+      let toastTimer = null;
+      let confirmCallback = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function getBowlSVG(type) {
+        if (type === 'wet') {
+          return `<svg width="64" height="52" viewBox="0 0 80 60" aria-hidden="true">
+            <path d="M16 32 Q40 10 64 32 Z" fill="#E69E73" stroke="#4A3222" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M10 30 L70 30 L62 52 C61 55 58 56 54 56 L26 56 C22 56 19 55 18 52 Z" fill="#FFE69C" stroke="#4A3222" stroke-width="3.2" stroke-linejoin="round"/>
+            <ellipse cx="40" cy="30" rx="30" ry="6" fill="none" stroke="#4A3222" stroke-width="2.5"/>
+          </svg>`;
+        }
+        return `<svg width="64" height="52" viewBox="0 0 80 60" aria-hidden="true">
+          <circle cx="28" cy="27" r="6" fill="#9E623A" stroke="#4A3222" stroke-width="2.5"/>
+          <circle cx="40" cy="23" r="6.5" fill="#8A522D" stroke="#4A3222" stroke-width="2.5"/>
+          <circle cx="52" cy="27" r="6" fill="#9E623A" stroke="#4A3222" stroke-width="2.5"/>
+          <path d="M10 30 L70 30 L62 52 C61 55 58 56 54 56 L26 56 C22 56 19 55 18 52 Z" fill="#FFD1B8" stroke="#4A3222" stroke-width="3.2" stroke-linejoin="round"/>
+          <ellipse cx="40" cy="30" rx="30" ry="6" fill="none" stroke="#4A3222" stroke-width="2.5"/>
+        </svg>`;
+      }
+
+      function updateProgressBars() {
+        if (!isLoaded) {
+          document.getElementById('progressText').textContent = '';
+          document.getElementById('vaxProgressText').textContent = '';
+          return;
+        }
+        const dietTotal = mealsShown().length;
+        const dietFed = mealsShown().filter(m => m.fed).length;
+        const dietPct = dietTotal ? Math.round((dietFed / dietTotal) * 100) : 0;
+        document.getElementById('progressBar').style.width = `${dietPct}%`;
+        document.getElementById('progressText').textContent =
+          dietFed === dietTotal && dietTotal > 0 ? `🎉 All ${dietTotal} / ${dietTotal} Meals Fed!` : `${dietFed} / ${dietTotal} Meals Fed Today`;
+
+        const vaxTotal = state.vax.items.length;
+        const vaxDone = state.vax.items.filter(v => v.done).length;
+        const vaxPct = vaxTotal ? Math.round((vaxDone / vaxTotal) * 100) : 0;
+        document.getElementById('vaxProgressBar').style.width = `${vaxPct}%`;
+        document.getElementById('vaxProgressText').textContent =
+          vaxDone === vaxTotal && vaxTotal > 0 ? `🎉 All ${vaxTotal} of ${vaxTotal} done!` : `${vaxDone} of ${vaxTotal} done`;
+      }
+
+      function render() {
+        const poster = document.getElementById('poster');
+        poster.classList.toggle('edit-mode', isEditMode);
+        renderWaiting = false;
+        ['toggleEditBtn', 'addMealBtn', 'addVaxBtn', 'resetDayBtn', 'resetDefaultBtn'].forEach(id => {
+          document.getElementById(id).disabled = !canWrite;
+        });
+
+        const isDiet = state.activeTab === 'diet';
+        document.getElementById('tabDietBtn').className = `tab-btn ${isDiet ? 'tab-btn-active' : 'tab-btn-inactive'}`;
+        document.getElementById('tabVaxBtn').className = `tab-btn ${!isDiet ? 'tab-btn-active' : 'tab-btn-inactive'}`;
+        document.getElementById('dietView').classList.toggle('hidden', !isDiet);
+        document.getElementById('vaxView').classList.toggle('hidden', isDiet);
+
+        document.getElementById('addMealBtn').classList.toggle('hidden', !isDiet);
+        document.getElementById('resetDayBtn').classList.toggle('hidden', !isDiet);
+        document.getElementById('addVaxBtn').classList.toggle('hidden', isDiet);
+
+        document.getElementById('editHintDiet').classList.toggle('hidden', !isEditMode);
+        document.getElementById('editHintVax').classList.toggle('hidden', !isEditMode);
+
+        const editBtn = document.getElementById('toggleEditBtn');
+        editBtn.className = `btn btn-main ${isEditMode ? 'btn-editing' : 'btn-primary'}`;
+        document.getElementById('editBtnLabel').textContent = isEditMode ? 'Done Editing' : 'Edit Chart';
+
+        // Seasonal plan
+        const inUse = seasonInUse();
+        const shown = seasonShown();
+        const isPreview = shown !== inUse;
+        const plan = state.seasons[shown];
+        document.getElementById('seasonNav').innerHTML = SEASONS.map(x =>
+          `<button type="button" class="season-btn" data-season="${x.id}" aria-pressed="${x.id === shown}">${x.label}<small>${x.id === inUse ? 'In use now' : x.span}</small></button>`).join('');
+        document.getElementById('seasonNote').textContent = isPreview
+          ? `You're looking ahead. The ${seasonName(inUse)} plan is in use.`
+          : inUse === seasonByDate()
+            ? 'The plan changes by itself with the season.'
+            : `Chosen by hand. By date it would be ${seasonName(seasonByDate())}.`;
+        const useSeasonBtn = document.getElementById('useSeasonBtn');
+        useSeasonBtn.classList.toggle('hidden', !isPreview);
+        useSeasonBtn.disabled = !canWrite;
+        document.getElementById('dietProgress').classList.toggle('hidden', isPreview);
+        document.getElementById('resetDayBtn').disabled = !canWrite || isPreview;
+
+        // Diet Headers & Info
+        const chartTitle = document.getElementById('chartTitle');
+        chartTitle.innerText = plan.title;
+        chartTitle.setAttribute('contenteditable', isEditMode);
+        const chartSubtitle = document.getElementById('chartSubtitle');
+        chartSubtitle.innerText = plan.subtitle;
+        chartSubtitle.setAttribute('contenteditable', isEditMode);
+        ['Brands', 'Treat', 'Rule'].forEach(key => {
+          const el = document.getElementById(`info${key}`);
+          el.innerText = plan[key.toLowerCase()];
+          el.setAttribute('contenteditable', isEditMode);
+        });
+
+        // Age
+        const age = getAge();
+        document.getElementById('dietAge').textContent = age ? `${age.text} old • ` : '';
+        document.getElementById('vaxAge').textContent = age ? `${age.text} old • ` : '';
+        document.getElementById('ageTitle').textContent = age ? `${age.text} old, ${age.stage.toLowerCase()}` : 'How old is Star?';
+        document.getElementById('ageAdvice').textContent = age
+          ? mealAdvice(age, mealsShown().length)
+          : 'Add a birthday for a live age and vaccine dates. A best guess is fine.';
+        const dobInput = document.getElementById('dobInput');
+        dobInput.max = toDateText(new Date());
+        dobInput.disabled = !canWrite;
+        if (document.activeElement !== dobInput) dobInput.value = state.dob;
+
+        // Meals
+        const mealsEl = document.getElementById('mealsContainer');
+        mealsEl.innerHTML = isLoaded ? '' : '<p class="rows-empty">Meals will appear here once the shared chart loads.</p>';
+        (isLoaded ? mealsShown() : []).forEach((meal, idx) => {
+          const card = document.createElement('div');
+          card.className = `meal-card ${idx % 2 === 0 ? 'meal-card-even' : 'meal-card-odd'} ${meal.fed && !isEditMode ? 'meal-done' : ''}`;
+          card.innerHTML = `
+            ${!isEditMode ? `<button type="button" data-action="toggle-fed" data-id="${escapeHtml(meal.id)}" class="check-btn no-print ${meal.fed ? 'check-btn-checked-diet' : ''}" aria-label="Mark meal fed" aria-pressed="${!!meal.fed}" ${canWrite && !isPreview ? '' : 'disabled'}>${meal.fed ? '✓' : ''}</button>` : ''}
+            <div class="meal-time-col" contenteditable="${isEditMode}" data-edit="meal-time" data-id="${escapeHtml(meal.id)}">${escapeHtml(meal.time)}</div>
+            <div class="meal-body">
+              <div class="meal-title ${meal.fed && !isEditMode ? 'line-through' : ''}" contenteditable="${isEditMode}" data-edit="meal-title" data-id="${escapeHtml(meal.id)}">${escapeHtml(meal.title)}</div>
+              <div class="meal-notes" contenteditable="${isEditMode}" data-edit="meal-notes" data-id="${escapeHtml(meal.id)}">${escapeHtml(meal.notes)}</div>
+            </div>
+            <div class="bowl-wrap ${isEditMode ? 'bowl-clickable' : ''}" data-action="${isEditMode ? 'toggle-bowl' : ''}" data-id="${escapeHtml(meal.id)}" title="${isEditMode ? 'Click to switch bowl icon' : ''}">
+              ${getBowlSVG(meal.type)}
+            </div>
+            ${isEditMode ? `<button type="button" data-action="delete-meal" data-id="${escapeHtml(meal.id)}" class="delete-btn no-print" aria-label="Delete meal">🗑</button>` : ''}
+          `;
+          mealsEl.appendChild(card);
+        });
+
+        // Vax Headers
+        const vaxTitle = document.getElementById('vaxTitle');
+        vaxTitle.innerText = state.vax.title;
+        vaxTitle.setAttribute('contenteditable', isEditMode);
+        const vaxSubtitle = document.getElementById('vaxSubtitle');
+        vaxSubtitle.innerText = state.vax.subtitle;
+        vaxSubtitle.setAttribute('contenteditable', isEditMode);
+        const vaxWatch = document.getElementById('vaxWatchText');
+        vaxWatch.innerText = state.vax.watch;
+        vaxWatch.setAttribute('contenteditable', isEditMode);
+
+        // Vax Items
+        const vaxEl = document.getElementById('vaxContainer');
+        vaxEl.innerHTML = isLoaded ? '' : '<p class="rows-empty">Vaccines will appear here once the shared chart loads.</p>';
+        (isLoaded ? state.vax.items : []).forEach((item, idx) => {
+          const card = document.createElement('div');
+          const due = vaccineDue(item);
+          card.className = `vax-card ${idx % 2 === 0 ? 'vax-card-even' : 'vax-card-odd'} ${item.done && !isEditMode ? 'meal-done' : ''}`;
+          card.innerHTML = `
+            <div class="vax-top">
+              ${!isEditMode ? `<button type="button" data-action="toggle-vax" data-id="${escapeHtml(item.id)}" class="check-btn no-print ${item.done ? 'check-btn-checked-vax' : ''}" aria-label="Mark vaccine done" aria-pressed="${!!item.done}" ${canWrite ? '' : 'disabled'}>${item.done ? '✓' : ''}</button>` : ''}
+              <div class="meal-body">
+                <div class="vax-badges">
+                  <span class="badge-age" contenteditable="${isEditMode}" data-edit="vax-age" data-id="${escapeHtml(item.id)}">${escapeHtml(item.age)}</span>
+                  <span class="badge-status ${item.done ? 'badge-done' : 'badge-pending'}">${item.done ? '✓ Done' : 'Pending'}</span>
+                </div>
+                <div class="meal-title ${item.done && !isEditMode ? 'line-through' : ''}" contenteditable="${isEditMode}" data-edit="vax-title" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</div>
+                <div class="meal-notes" contenteditable="${isEditMode}" data-edit="vax-details" data-id="${escapeHtml(item.id)}">${escapeHtml(item.details)}</div>
+                ${due ? `<div class="vax-due ${due.now ? 'vax-due-now' : ''}">${escapeHtml(due.text)}</div>` : ''}
+              </div>
+              ${isEditMode ? `<button type="button" data-action="delete-vax" data-id="${escapeHtml(item.id)}" class="delete-btn no-print" aria-label="Delete vaccine">🗑</button>` : ''}
+            </div>
+            <div class="vax-inputs">
+              <label class="input-label">
+                <span>Actual Date Given</span>
+                <input type="date" data-input="vax-date" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.dateGiven)}" ${canWrite ? '' : 'disabled'} />
+              </label>
+              <label class="input-label">
+                <span>Vet Notes / Clinic</span>
+                <input type="text" placeholder="e.g., Jaipur vet clinic, next due..." data-input="vax-notes" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.notes)}" ${canWrite ? '' : 'disabled'} />
+              </label>
+            </div>
+          `;
+          vaxEl.appendChild(card);
+        });
+
+        updateProgressBars();
+      }
+
+      // Wire static buttons
+      document.getElementById('tabDietBtn').addEventListener('click', () => selectTab('diet'));
+      document.getElementById('tabVaxBtn').addEventListener('click', () => selectTab('vax'));
+      document.getElementById('toggleEditBtn').addEventListener('click', () => { isEditMode = !isEditMode; render(); if (!isEditMode) showToast('Done editing'); });
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+      document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOk').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirm(); });
+
+      document.getElementById('addMealBtn').addEventListener('click', () => {
+        state.meals.push({ id: 'm_' + Date.now(), season: seasonShown(), time: '1:00 PM', title: 'New Kitten Meal', notes: 'Small portion • Serve lukewarm', type: mealsShown().length % 2 === 0 ? 'wet' : 'kibble', fed: false });
+        isEditMode = true; persistState(false); render(); showToast('New meal added! Click to edit.');
+      });
+
+      document.getElementById('addVaxBtn').addEventListener('click', () => {
+        state.vax.items.push({ id: 'v_' + Date.now(), age: 'Vet Visit', title: 'Custom Vaccine / Deworming', details: 'Add dose notes or follow-up reminder.', dateGiven: '', notes: '', done: false });
+        isEditMode = true; persistState(false); render(); showToast('New vaccine added! Click to edit.');
+      });
+
+      document.getElementById('seasonNav').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-season]');
+        if (!btn) return;
+        previewSeason = btn.dataset.season === seasonInUse() ? null : btn.dataset.season;
+        render();
+        document.querySelector(`[data-season="${seasonShown()}"]`).focus();
+      });
+
+      document.getElementById('useSeasonBtn').addEventListener('click', () => {
+        const season = seasonShown();
+        state.planChoice = season === seasonByDate() ? 'auto' : season;
+        previewSeason = null;
+        persistState(false);
+        render();
+        showToast(`${seasonName(season)} plan is now in use`);
+      });
+
+      // A page left open overnight picks up a new season when someone returns to it.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isTyping()) render();
+      });
+
+      document.getElementById('resetDayBtn').addEventListener('click', () => {
+        mealsShown().forEach(m => { m.fed = false; });
+        persistState(false); render(); showToast('Daily checkmarks reset!');
+      });
+
+      // More ("⋯") Dropdown Menu
+      const moreMenuBtn = document.getElementById('moreMenuBtn');
+      const moreDropdown = document.getElementById('moreDropdown');
+      moreMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !moreDropdown.classList.contains('hidden');
+        moreDropdown.classList.toggle('hidden', isOpen);
+        moreMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (!moreDropdown.contains(e.target) && e.target !== moreMenuBtn) {
+          moreDropdown.classList.add('hidden');
+          moreMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        moreDropdown.classList.add('hidden');
+        moreMenuBtn.setAttribute('aria-expanded', 'false');
+        const isDiet = state.activeTab === 'diet';
+        openConfirm(
+          isDiet ? 'Reset Diet Chart?' : 'Reset Vaccination Chart?',
+          isDiet ? `Restore the default ${seasonName(seasonShown())} meals and info cards for Star?` : 'Restore default vaccination schedule?',
+          () => {
+            if (isDiet) {
+              const season = seasonShown();
+              state.seasons[season] = deepClone(DEFAULT_DATA.seasons[season]);
+              state.meals = state.meals.filter(meal => mealSeason(meal) !== season)
+                .concat(deepClone(DEFAULT_DATA.meals.filter(meal => mealSeason(meal) === season)));
+            } else {
+              state.vax = deepClone(DEFAULT_DATA.vax);
+            }
+            isEditMode = false; persistState(false); render(); showToast('Restored to default!');
+          }
+        );
+      });
+
+      // Delegated clicks & edits inside poster
+      const poster = document.getElementById('poster');
+      poster.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (action === 'toggle-fed') {
+          const m = state.meals.find(x => x.id === id);
+          if (m) { m.fed = !m.fed; persistState(false); render(); }
+        } else if (action === 'toggle-bowl') {
+          const m = state.meals.find(x => x.id === id);
+          if (m) { m.type = m.type === 'wet' ? 'kibble' : 'wet'; persistState(false); render(); }
+        } else if (action === 'delete-meal') {
+          state.meals = state.meals.filter(x => x.id !== id);
+          persistState(true); render();
+        } else if (action === 'toggle-vax') {
+          const v = state.vax.items.find(x => x.id === id);
+          if (v) { v.done = !v.done; persistState(false); render(); }
+        } else if (action === 'delete-vax') {
+          state.vax.items = state.vax.items.filter(x => x.id !== id);
+          persistState(true); render();
+        }
+      });
+
+      let textBefore = '';
+      poster.addEventListener('focusin', (e) => {
+        textBefore = e.target.isContentEditable ? e.target.innerText : '';
+      });
+
+      // A change from another phone waits until this person stops typing.
+      poster.addEventListener('focusout', () => setTimeout(() => {
+        if (renderWaiting && !isTyping()) render();
+      }, 0));
+
+      poster.addEventListener('focusout', (e) => {
+        const el = e.target;
+        if (!el.isContentEditable || el.innerText === textBefore) return;
+        const id = el.dataset && el.dataset.id;
+        const planKey = { chartTitle: 'title', chartSubtitle: 'subtitle', infoBrands: 'brands', infoTreat: 'treat', infoRule: 'rule' }[el.id];
+        if (planKey) {
+          const season = seasonShown();
+          state.seasons[season][planKey] = el.innerText.trim() || DEFAULT_DATA.seasons[season][planKey];
+          persistState(true);
+        }
+        else if (el.id === 'vaxTitle') { state.vax.title = el.innerText.trim() || DEFAULT_DATA.vax.title; persistState(true); }
+        else if (el.id === 'vaxSubtitle') { state.vax.subtitle = el.innerText.trim() || DEFAULT_DATA.vax.subtitle; persistState(true); }
+        else if (el.id === 'vaxWatchText') { state.vax.watch = el.innerText.trim() || DEFAULT_DATA.vax.watch; persistState(true); }
+        else if (el.dataset && el.dataset.edit && id) {
+          const val = el.innerText.trim();
+          if (el.dataset.edit.startsWith('meal-')) {
+            const m = state.meals.find(x => x.id === id);
+            if (m) { m[el.dataset.edit.replace('meal-', '')] = val; persistState(true); }
+          } else if (el.dataset.edit.startsWith('vax-')) {
+            const v = state.vax.items.find(x => x.id === id);
+            if (v) { v[el.dataset.edit.replace('vax-', '')] = val; persistState(true); }
+          }
+        }
+      });
+
+      // Typing a year passes through dates like 0202, so only a sensible date is saved.
+      const dobField = document.getElementById('dobInput');
+      function saveBirthday(value) {
+        if (value === state.dob) return;
+        state.dob = value;
+        persistState(true);
+        render();
+      }
+      dobField.addEventListener('change', () => {
+        if (dobField.value >= '2000-01-01' && dobField.value <= toDateText(new Date())) saveBirthday(dobField.value);
+      });
+      dobField.addEventListener('blur', () => {
+        if (!dobField.value && !dobField.validity.badInput) saveBirthday('');
+        else if (dobField.value > toDateText(new Date())) showToast("A birthday can't be in the future");
+        dobField.value = state.dob;
+      });
+
+      poster.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!el.dataset || !el.dataset.input) return;
+        const v = state.vax.items.find(x => x.id === el.dataset.id);
+        if (!v) return;
+        if (el.dataset.input === 'vax-date') v.dateGiven = el.value;
+        if (el.dataset.input === 'vax-notes') v.notes = el.value.trim();
+        persistState(true);
+        renderWaiting = true; // the booster date can depend on this
+      });
+
+      // PWA Manifest & Add to Home Screen
+      try {
+        const iconData = document.getElementById('appleTouchIcon').getAttribute('href');
+        const manifest = {
+          name: "Star's Kitten Care",
+          short_name: "Star Care",
+          start_url: location.href,
+          display: "standalone",
+          background_color: "#FFF8EE",
+          theme_color: "#FFF8EE",
+          icons: [{ src: iconData, sizes: "180x180 192x192 512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('pwaManifestLink');
+        if (link && window.URL && URL.createObjectURL) {
+          link.setAttribute('href', URL.createObjectURL(blob));
+        }
+      } catch (err) {
+        console.warn('Manifest generation skipped:', err);
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const installModal = document.getElementById('installModal');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            return;
+          } catch (err) {
+            console.warn('Install prompt failed:', err);
+          }
+        }
+        installModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeInstallBtn').addEventListener('click', () => installModal.classList.add('hidden'));
+      document.getElementById('gotItInstallBtn').addEventListener('click', () => installModal.classList.add('hidden'));
+      installModal.addEventListener('click', (e) => { if (e.target === installModal) installModal.classList.add('hidden'); });
+
+      // Pull-to-Refresh & Refresh Button
+      const PTR_THRESHOLD = 75;
+      const ptrBar = document.getElementById('pullToRefreshBar');
+      const ptrIcon = document.getElementById('ptrIcon');
+      const ptrText = document.getElementById('ptrText');
+      const refreshBtnIcon = document.getElementById('refreshBtnIcon');
+      const lastRefreshedText = document.getElementById('lastRefreshedText');
+
+      let ptrStartY = 0;
+      let ptrPull = 0;
+      let ptrDragging = false;
+      let ptrRefreshing = false;
+
+      function updateLastRefreshed() {
+        const now = new Date();
+        lastRefreshedText.textContent = `Last refreshed at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      }
+
+      function resetPtr() {
+        ptrBar.classList.remove('ptr-dragging', 'ptr-visible');
+        ptrBar.style.transform = 'translateY(-120%)';
+        ptrIcon.classList.remove('ptr-spin');
+        ptrIcon.style.transform = 'rotate(0deg)';
+        ptrText.textContent = 'Pull down to refresh';
+        ptrPull = 0;
+      }
+
+      async function triggerRefresh() {
+        if (ptrRefreshing) return;
+        ptrRefreshing = true;
+        ptrBar.classList.remove('ptr-dragging');
+        ptrBar.classList.add('ptr-visible');
+        ptrBar.style.transform = 'translateY(8px)';
+        ptrIcon.classList.add('ptr-spin');
+        ptrText.textContent = 'Refreshing...';
+        refreshBtnIcon.classList.add('ptr-spin');
+
+        try {
+          await reloadChart();
+          updateLastRefreshed();
+          showToast('Charts refreshed!');
+        } catch (err) {
+          console.warn('Refresh failed:', err);
+          showToast('Could not refresh. Check your connection.');
+        }
+        if (isTyping()) renderWaiting = true;
+        else render();
+        refreshBtnIcon.classList.remove('ptr-spin');
+        resetPtr();
+        ptrRefreshing = false;
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', triggerRefresh);
+
+      window.addEventListener('touchstart', (e) => {
+        if (ptrRefreshing || e.touches.length !== 1 || window.scrollY > 0) return;
+        if (!installModal.classList.contains('hidden')) return;
+        const active = document.activeElement;
+        if (active && (active.isContentEditable || ['INPUT', 'TEXTAREA'].includes(active.tagName))) return;
+        ptrStartY = e.touches[0].clientY;
+        ptrDragging = true;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!ptrDragging || ptrRefreshing || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - ptrStartY;
+        if (dy <= 0 || window.scrollY > 0) { if (ptrPull > 0) resetPtr(); return; }
+        ptrPull = Math.min(120, dy * 0.52);
+        ptrBar.classList.add('ptr-dragging', 'ptr-visible');
+        ptrBar.style.transform = `translateY(${ptrPull - 56}px)`;
+        ptrIcon.style.transform = `rotate(${Math.min(360, (ptrPull / PTR_THRESHOLD) * 180)}deg)`;
+        ptrText.textContent = ptrPull >= PTR_THRESHOLD ? 'Release to refresh' : 'Pull down to refresh';
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        if (!ptrDragging) return;
+        ptrDragging = false;
+        if (ptrPull >= PTR_THRESHOLD) triggerRefresh();
+        else resetPtr();
+      }, { passive: true });
+
+      // Initial render
+      render();
+      if (isShared) {
+        startSharing();
+      } else {
+        updateLastRefreshed();
+        setStatus('Saved on this device only.');
+      }
+    });
+  </script>
+</body>
+</html>
